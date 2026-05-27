@@ -1,0 +1,15 @@
+requests
+langchain
+langchain-community
+langchain-ollama
+langchain_qdrant
+langgraph-checkpoint-redis
+streamlit
+beautifulsoup4
+lxml
+qdrant-client
+langgraph
+pytest
+streamlit
+streamlit-chat
+pyvis
