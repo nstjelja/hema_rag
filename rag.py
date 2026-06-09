@@ -21,10 +21,10 @@ def fetch_wiktenauer_page(page_name: str) -> bs4.BeautifulSoup:
     return bs4.BeautifulSoup(html, "lxml")
 
 
-def extract_translation_plays(soup: bs4.BeautifulSoup) -> list[dict]:
+def extract_translation_plays(soup: bs4.BeautifulSoup, secttiond_id:str) -> list[dict]:
     plays = []
 
-    span = soup.find("span", id="Dussack")
+    span = soup.find("span", id=secttiond_id)
     parent_h3 = span.find_parent("h3")
     parent_div = parent_h3.find_parent("div")
     root = parent_div.find_parent("div")
@@ -40,7 +40,7 @@ def extract_translation_plays(soup: bs4.BeautifulSoup) -> list[dict]:
                 plays.append({"text": translation})
     return plays
 
-def save_to_qdrant(embedded_plays: list[dict], collection_name: str = "dussack") -> None:
+def save_to_qdrant(embedded_plays: list[dict], collection_name: str) -> None:
     client = QdrantClient(url="http://localhost:6333")
     client.recreate_collection(
         collection_name=collection_name,
@@ -63,7 +63,16 @@ def embedd_plays(plays: list[dict]) -> list[dict]:
         for i in range(len(texts))
     ]
 
-soup = fetch_wiktenauer_page("Paulus_Hector_Mair")
-plays = extract_translation_plays(soup)
-vectors = embedd_plays(plays)
-save_to_qdrant(vectors, "dussack")
+masters = [{
+    "name": "Paulus Hector Mair",
+    "wiktenauer_page": "Paulus_Hector_Mair",
+    "weapons": ["Dussack"]
+}]
+
+for master in masters:
+    for weapon in master["weapons"]:
+        soup = fetch_wiktenauer_page(master["wiktenauer_page"])
+        plays = extract_translation_plays(soup, weapon)
+        vectors = embedd_plays(plays)
+        save_to_qdrant(vectors, f"{master["wiktenauer_page"].lower()}_{weapon.lower()}")
+

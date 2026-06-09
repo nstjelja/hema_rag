@@ -19,3 +19,8 @@ def test_getPlayById():
     assert "text" in result
     assert result["play_id"] == 0
     assert result["text"] != ""
+
+def test_get_collections():
+    result = main.get_collections.invoke({})
+    assert isinstance(result, list)
+    assert "paulus_hector_mair_dussack" in result
